@@ -1,109 +1,118 @@
+[**English**](README.md) · [Español](README.es.md)
+
 <p align="center">
-  <img src="assets/portada.png" alt="Si se rompe a las 3 de la mañana, que al menos se entienda. Refactoriza tus Power Automate con IA." width="720">
+  <img src="assets/portada.png" alt="Talk cover in Spanish: If it breaks at 3 a.m., at least make it understandable." width="720">
 </p>
 
 # Power Automate Refactor Context
 
-### Si se rompe a las 3 de la mañana, que al menos se entienda.
+### If it breaks at 3 a.m., at least make it understandable.
 
-Refactoriza tus flujos de **Power Automate con IA**: nombres que explican su intención, notas descriptivas y errores con contexto.
+Refactor your **Power Automate flows with AI**: names that explain intent, descriptive notes, and errors with context.
 
-Un archivo Markdown que adjuntas al trabajar con el [plugin de Power Automate de Microsoft](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). Define qué debe cambiar el agente, qué debe conservar y cómo comprobar que los cambios se guardaron.
+A Markdown file you attach when working with [Microsoft's Power Automate plugin](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). It defines what the agent should change, what it should preserve, and how to verify that changes were saved.
 
-**[Ver la presentación](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Abrir el contexto](power-automate-contexto.md)** · **[Uso rápido](#uso-rápido)**
+**[View the presentation · Spanish](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Open the context · Spanish](power-automate-contexto.md)** · **[Quick start](#quick-start)**
 
-## ¿Por qué este proyecto?
+English is the default language of this repository. Documentation is also available in Spanish. The context file and presentation are currently in Spanish. The context's `idioma` setting controls the language of names and text generated in the flow, independently of the README language.
 
-Creas un flujo deprisa. Funciona. Semanas después vuelves a `Condition 7`, `Compose 12` y `Apply to each 3` y necesitas recordar qué hace cada paso.
+## Why this project?
 
-Este contexto convierte ese trabajo de mantenimiento en una petición reutilizable. Se ha ido ajustando a partir de ejecuciones reales: referencias que deben actualizarse, nombres que no persistían y errores dentro de bucles que un Catch exterior no detallaba.
+You build a flow in a hurry. It works. Weeks later, you come back to `Condition 7`, `Compose 12`, and `Apply to each 3` and need to remember what each step does.
 
-## Qué hace
+This context turns that maintenance work into a reusable request. It has evolved through real executions: references that needed updating, display names that did not persist, and errors inside loops that an outer Catch could not explain in detail.
 
-| Cambio | Resultado esperado |
+## What it does
+
+| Change | Expected result |
 | --- | --- |
-| Nombre visible del flujo | Sigue la convención elegida, conservando su identidad. |
-| Disparador y acciones | Nombres descriptivos y referencias actualizadas, incluidas expresiones y dependencias. |
-| Notas | Explicaciones de 1–2 líneas por acción, cuando las herramientas permitan guardarlas. |
-| Descripción del flujo | Si está vacía, explica su finalidad funcional sin detallar el refactor. |
-| Manejo de errores | Añade o completa Try/Catch compatible, sin duplicar manejo equivalente. |
-| Verificación | Relee lo guardado y comprueba los cambios; no confunde una vista previa con una escritura. |
-| Posibles mejoras | Propone cambios funcionales, como filtrar registros o limitar columnas, sin aplicarlos. |
+| Flow display name | Follows the chosen convention while preserving the flow's identity. |
+| Trigger and actions | Descriptive names and updated references, including expressions and dependencies. |
+| Notes | Explanations of 1–2 lines per action, where the tools support saving them. |
+| Flow description | If empty, explains the flow's purpose without describing the refactoring. |
+| Error handling | Adds or completes compatible Try/Catch handling without duplicating equivalent handlers. |
+| Verification | Reads back saved content and checks changes; a preview does not count as a write. |
+| Potential improvements | Suggests functional changes, such as filtering records or selecting fewer columns, without applying them. |
 
-El contexto pide conservar identificadores, conexiones, estado de activación y contenido humano útil. Añadir manejo de errores es un cambio de comportamiento autorizado por esta tarea y debe validarse como tal.
+The context instructs the agent to preserve identifiers, connections, activation state, and useful human-written content. Adding error handling is a behavior change authorized by this task and must be validated accordingly.
 
-## Tres formas de elegir los nombres
+## Three naming sources
 
-1. **Otro flujo:** inferir el estilo de una referencia sin copiar su lógica.
-2. **Buenas prácticas:** consultar la guía de [creativityspark/bestpractices en una revisión fijada](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md).
-3. **Convención propia:** aportar idioma, formato, prefijos y ejemplos.
+1. **Another flow:** infer the style of a reference without copying its logic.
+2. **Best practices:** consult [creativityspark/bestpractices at a pinned revision](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md).
+3. **Your own convention:** provide a language, format, prefixes, and examples.
 
-También puedes configurar una prioridad automática. Si eliges la opción 2, no debes aportar los datos de las opciones 1 o 3.
+You can also configure an automatic priority order. Selecting option 2 does not require the information needed for options 1 or 3.
 
-## Uso rápido
+## Quick start
 
-Necesitas el plugin de Microsoft instalado en un cliente compatible, acceso al entorno y permisos para editar el flujo. El Markdown aporta instrucciones; no instala herramientas ni concede permisos.
+You need Microsoft's plugin installed in a compatible client, access to the environment, and permission to edit the flow. The Markdown file supplies instructions; it does not install tools or grant permissions.
 
-1. Descarga [power-automate-contexto.md](power-automate-contexto.md) y guárdalo localmente.
-2. Copia la URL del flujo que quieres editar.
-3. Ejecuta este prompt, sustituyendo la URL y la ruta:
+1. Download [power-automate-contexto.md · Spanish](power-automate-contexto.md) and save it locally.
+2. Copy the URL of the flow you want to edit.
+3. Run this prompt, replacing the URL and file path:
 
 ```text
 /power-automate:build-flow
-Edita este flujo: <URL_DEL_FLUJO>
-Contexto: "C:\ruta\power-automate-contexto.md"
-Opción 2.
+Edit this existing flow: <FLOW_URL>
+Context file: "C:\path\power-automate-contexto.md"
+Option 2.
 ```
 
-El comando corresponde al usado durante el desarrollo de este proyecto. Comprueba el comando y las capacidades de la versión del plugin que tengas instalada.
+The command is the one used during this project's development. Check the command and capabilities of your installed plugin version.
 
-El contexto muestra el plan y solicita aplicar, guardar y publicar lo necesario **sin confirmación adicional**, conservando el estado de activación y sin ejecutar el flujo. Empieza con un flujo de pruebas y revisa ese alcance antes de usarlo en tu entorno.
+The context displays a plan and requests applying, saving, and publishing changes as needed **without additional confirmation**, while preserving the activation state and not running the flow. Start with a test flow and review that scope before using it in your environment.
 
-## Ejemplo de renombrado
+For names and generated text in English, set `idioma: en` in your local context file, or explicitly request English in the prompt. Writing the prompt in English alone does not override `idioma: es`.
 
-| Antes | Después, según la convención |
+## Naming example
+
+These examples use Spanish output (`idioma: es`), matching the project's current context.
+
+| Before | After, depending on the convention |
 | --- | --- |
 | `Condition` | `Comprobar_envio_de_correo` |
 | `List_rows` | `Listar_cuentas_para_correo` |
 | `Apply_to_each` | `Para_cada_cuenta` |
 | `Send_an_email_(V2)` | `Enviar_correo_a_cuenta` |
 
-Una expresión como `outputs('List_rows')` debe actualizarse a `outputs('Listar_cuentas_para_correo')`. Cambiar solo el nombre de la acción no basta.
+An expression such as `outputs('List_rows')` must become `outputs('Listar_cuentas_para_correo')`. Renaming only the action is not enough.
 
-## Qué conviene saber
+## What to keep in mind
 
-- **Depende de las herramientas disponibles.** La escritura de notas, los permisos y las operaciones compatibles pueden variar entre instalaciones y tipos de flujo. Si una parte falla, el agente debe informar del resultado parcial.
-- **Nombre y definición son cambios separados.** Para flujos de solución, el contexto indica PATCH directo a Dataverse para `name` y, cuando corresponda, `description`. La actualización de acciones utiliza la herramienta de edición compatible.
-- **El diagnóstico anidado tiene límites.** `result()` devuelve el primer nivel del contenedor consultado y `union()` no recorre el árbol automáticamente. El agente debe respetar ámbitos y declarar cobertura parcial si corresponde.
-- **Guardar no demuestra que la ejecución sea correcta.** Las comprobaciones de definición y persistencia no sustituyen las pruebas funcionales.
-- **El archivo es una ayuda, no una garantía de ejecución.** Las trazas del proyecto muestran diferencias entre modelos y versiones. Verifica los resultados relevantes.
+- **Results depend on available tools.** Writing notes, permissions, and supported operations can vary between installations and flow types. If part of the task fails, the agent should report partial completion.
+- **The name and definition are separate changes.** For solution-aware flows, the context specifies a direct Dataverse PATCH for `name` and, where needed, `description`. Action updates use a compatible editing tool.
+- **Nested diagnostics have limits.** `result()` returns the first level of the queried container, and `union()` does not traverse the tree automatically. The agent must respect scopes and report partial coverage where applicable.
+- **Saving does not prove correct execution.** Definition checks and readback do not replace functional testing.
+- **The file is guidance, not an execution guarantee.** Project traces show differences between models and versions. Verify the relevant results.
 
-## La charla
+## The talk
 
-**«Si se rompe a las 3 de la mañana, que al menos se entienda»**  
-*Refactoriza tus Power Automate con IA.*
+**“If it breaks at 3 a.m., at least make it understandable.”**  
+*Refactor your Power Automate flows with AI.*
 
-Material preparado para **Christmas Power Data Platform**, con un recorrido de unos 20 minutos.
+Material prepared for **Christmas Power Data Platform**, designed for a talk of approximately 20 minutes. The presentation itself is in Spanish.
 
-La [presentación](https://fabiansanchezlp.github.io/power-automate-refactor-context/) es un HTML autónomo con animaciones, notas del ponente, cronómetro y un ejemplo Antes/Después. También puedes descargar [el HTML](docs/index.html) y abrirlo en local. La demo incluida es ilustrativa y no conecta con Power Automate.
+The [presentation](https://fabiansanchezlp.github.io/power-automate-refactor-context/) is a self-contained HTML file with animations, an index, keyboard navigation, and interactive examples. You can also download [the HTML](docs/index.html) and open it locally. Its examples are illustrative and do not connect to Power Automate.
 
-## Archivos
+## Files
 
-| Ruta | Contenido |
+| Path | Contents |
 | --- | --- |
-| `power-automate-contexto.md` | Instrucciones que se adjuntan al agente. |
-| `docs/index.html` | Presentación autónoma y entrada de GitHub Pages. |
-| `assets/portada.png` | Portada de la charla. |
+| `README.md` / `README.es.md` | English / Spanish documentation. |
+| `power-automate-contexto.md` | Agent instructions, currently in Spanish. |
+| `docs/index.html` | Self-contained Spanish presentation and GitHub Pages entry point. |
+| `assets/portada.png` | Spanish talk cover. |
 
-## Créditos
+## Credits
 
-- [Microsoft Power Platform Skills](https://github.com/microsoft/power-platform-skills): plugin de Power Automate.
-- [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md): guía de convenciones utilizada como referencia.
-- [Microsoft Learn: administrar flujos con código](https://learn.microsoft.com/en-us/power-automate/manage-flows-with-code).
-- [Microsoft Learn: referencia de funciones de expresiones](https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference).
+- [Microsoft Power Platform Skills](https://github.com/microsoft/power-platform-skills): Power Automate plugin.
+- [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md): naming guidance used as a reference.
+- [Microsoft Learn: work with cloud flows using code](https://learn.microsoft.com/en-us/power-automate/manage-flows-with-code).
+- [Microsoft Learn: expression functions reference](https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference).
 
-Proyecto de **[Fabian Sánchez](https://github.com/fabiansanchezlp)**. Contexto complementario independiente; no es una funcionalidad oficial de Microsoft ni convierte la guía comunitaria en normativa del producto.
+A project by **[Fabian Sánchez](https://github.com/fabiansanchezlp)**. This independent supplementary context is not an official Microsoft feature and does not make the community guide an official product standard.
 
-## Ideas y aportaciones
+## Ideas and contributions
 
-¿Has encontrado una ejecución que no cumple el contexto? Abre una issue con la versión del plugin, el modelo utilizado, el resultado esperado y una traza anonimizada. Omite tokens, correos, payloads y datos privados del entorno.
+Found an execution that does not follow the context? Open an issue with the plugin version, model used, expected result, and an anonymized trace. Omit tokens, email addresses, payloads, and private environment data.
