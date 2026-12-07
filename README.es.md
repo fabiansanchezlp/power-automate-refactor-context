@@ -1,7 +1,7 @@
 [English](README.md) · [**Español**](README.es.md)
 
 <p align="center">
-  <img src="assets/portada.png" alt="Si se rompe a las 3 de la mañana, que al menos se entienda. Refactoriza tus Power Automate con IA." width="720">
+  <img src="assets/cover.png" alt="Si se rompe a las 3 de la mañana, que al menos se entienda. Refactoriza tus Power Automate con IA." width="720">
 </p>
 
 # Power Automate Refactor Context
