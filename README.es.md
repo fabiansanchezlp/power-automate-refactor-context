@@ -12,9 +12,9 @@ Refactoriza tus flujos de **Power Automate con IA**: nombres que explican su int
 
 Un archivo Markdown que adjuntas al trabajar con el [plugin de Power Automate de Microsoft](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). Define qué debe cambiar el agente, qué debe conservar y cómo comprobar que los cambios se guardaron.
 
-**[Ver la presentación](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Abrir el contexto](power-automate-contexto.md)** · **[Uso rápido](#uso-rápido)**
+**[Ver la presentación](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Abrir el contexto](contexto-refactorizar-powerautomate.md)** · **[Uso rápido](#uso-rápido)**
 
-El inglés es el idioma principal del repositorio. La documentación también está disponible en español. El contexto y la presentación están, por ahora, en español. La opción `idioma` del contexto controla el idioma de los nombres y textos generados en el flujo.
+El inglés es el idioma principal del repositorio y del procedimiento actual. La documentación también está disponible en español; la presentación está en español. Indica expresamente el idioma deseado para los nombres y notas si lo necesitas.
 
 ## ¿Por qué este proyecto?
 
@@ -29,39 +29,37 @@ Este contexto convierte ese trabajo de mantenimiento en una petición reutilizab
 | Nombre visible del flujo | Sigue la convención elegida, conservando su identidad. |
 | Disparador y acciones | Nombres descriptivos y referencias actualizadas, incluidas expresiones y dependencias. |
 | Notas | Explicaciones de 1–2 líneas por acción, cuando las herramientas permitan guardarlas. |
-| Descripción del flujo | Si está vacía, explica su finalidad funcional sin detallar el refactor. |
-| Manejo de errores | Añade o completa Try/Catch compatible, sin duplicar manejo equivalente. |
+| Descripción del flujo | Explica finalidad, disparador, contexto funcional y dependencias. |
+| Manejo de errores | Añade o completa Try/Catch/Finally compatible, sin duplicar manejo equivalente. |
 | Verificación | Relee lo guardado y comprueba los cambios; no confunde una vista previa con una escritura. |
 | Posibles mejoras | Propone cambios funcionales, como filtrar registros o limitar columnas, sin aplicarlos. |
 
 El contexto pide conservar identificadores, conexiones, estado de activación y contenido humano útil. Añadir manejo de errores es un cambio de comportamiento autorizado por esta tarea y debe validarse como tal.
 
-## Tres formas de elegir los nombres
-
-1. **Otro flujo:** inferir el estilo de una referencia sin copiar su lógica.
-2. **Buenas prácticas:** consultar la guía de [creativityspark/bestpractices en una revisión fijada](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md).
-3. **Convención propia:** aportar idioma, formato, prefijos y ejemplos.
-
-También puedes configurar una prioridad automática. Si eliges la opción 2, no debes aportar los datos de las opciones 1 o 3.
-
 ## Uso rápido
 
-Necesitas el plugin de Microsoft instalado en un cliente compatible, acceso al entorno y permisos para editar el flujo. El Markdown aporta instrucciones; no instala herramientas ni concede permisos.
+El contexto es un procedimiento completo escrito en inglés. No necesitas invocar `/power-automate:build-flow` por separado.
 
-1. Descarga [power-automate-contexto.md](power-automate-contexto.md) y guárdalo localmente.
-2. Copia la URL del flujo que quieres editar.
-3. Ejecuta este prompt, sustituyendo la URL y la ruta:
+1. Descarga [contexto-refactorizar-powerautomate.md](contexto-refactorizar-powerautomate.md).
+2. Abre Copilot CLI con los servidores MCP `flowagent` y GitHub disponibles; compruébalo con `/mcp` si hace falta.
+3. Ejecuta `az login` si necesitas autenticar Azure CLI. Tu cuenta debe tener permisos de edición en el entorno.
+4. Adjunta el contexto con el mecanismo de tu cliente (por ejemplo `@`) y escribe:
 
 ```text
-/power-automate:build-flow
-Edita este flujo: <URL_DEL_FLUJO>
-Contexto: "C:\ruta\power-automate-contexto.md"
-Opción 2.
+Sigue el archivo adjunto contexto-refactorizar-powerautomate.md para refactorizar este flujo:
+<URL_DEL_FLUJO>
+Al final dame las recomendaciones pendientes.
 ```
 
-El comando corresponde al usado durante el desarrollo de este proyecto. Comprueba el comando y las capacidades de la versión del plugin que tengas instalada.
+Formato esperado de URL:
 
-El contexto muestra el plan y solicita aplicar, guardar y publicar lo necesario **sin confirmación adicional**, conservando el estado de activación y sin ejecutar el flujo. Empieza con un flujo de pruebas y revisa ese alcance antes de usarlo en tu entorno.
+```text
+https://make.powerapps.com/environments/<envId>/solutions/<solutionId>/objects/cloudflows/<flowId>/view
+```
+
+El procedimiento consulta la guía comunitaria en cada ejecución. Renombra flujo, disparador, acciones y variables; añade notas y descripción; e incorpora Try/Catch/Finally. Las inicializaciones de variables permanecen en la raíz. El nombre y la descripción se guardan por separado mediante PATCH de Dataverse y se releen para verificarlo. Ante una solución gestionada debe detenerse y preguntar.
+
+Empieza con un flujo de pruebas. El contexto solicita cambios directamente en el entorno. Las mejoras funcionales, como filtros, límites de registros y variables de entorno, quedan como recomendaciones salvo petición expresa. El contexto no instala herramientas, concede permisos ni ejecuta el flujo.
 
 ## Ejemplo de renombrado
 
@@ -96,14 +94,14 @@ La [presentación](https://fabiansanchezlp.github.io/power-automate-refactor-con
 | Ruta | Contenido |
 | --- | --- |
 | `README.md` / `README.es.md` | Documentación en inglés / español. |
-| `power-automate-contexto.md` | Instrucciones que se adjuntan al agente. |
+| `contexto-refactorizar-powerautomate.md` | Procedimiento completo del agente, en inglés. |
 | `docs/index.html` | Presentación autónoma y entrada de GitHub Pages. |
 | `assets/portada.png` | Portada de la charla. |
 
 ## Créditos
 
 - [Microsoft Power Platform Skills](https://github.com/microsoft/power-platform-skills): plugin de Power Automate.
-- [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md): guía de convenciones utilizada como referencia.
+- [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/main/Power%20Automate/Cloud-Flows.md): guía de convenciones utilizada como referencia.
 - [Microsoft Learn: administrar flujos con código](https://learn.microsoft.com/en-us/power-automate/manage-flows-with-code).
 - [Microsoft Learn: referencia de funciones de expresiones](https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference).
 

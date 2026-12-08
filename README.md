@@ -1,7 +1,7 @@
 [**English**](README.md) · [Español](README.es.md)
 
 <p align="center">
-  <img src="assets/portada.png" alt="Talk cover in Spanish: If it breaks at 3 a.m., at least make it understandable." width="720">
+  <img src="assets/portada.png" alt="Baroque painting of a failed automation flow at 3 a.m." width="720">
 </p>
 
 # Power Automate Refactor Context
@@ -12,9 +12,9 @@ Refactor your **Power Automate flows with AI**: names that explain intent, descr
 
 A Markdown file you attach when working with [Microsoft's Power Automate plugin](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). It defines what the agent should change, what it should preserve, and how to verify that changes were saved.
 
-**[View the presentation · Spanish](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Open the context · Spanish](power-automate-contexto.md)** · **[Quick start](#quick-start)**
+**[View the presentation · Spanish](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Open the context](contexto-refactorizar-powerautomate.md)** · **[Quick start](#quick-start)**
 
-English is the default language of this repository. Documentation is also available in Spanish. The context file and presentation are currently in Spanish. The context's `idioma` setting controls the language of names and text generated in the flow, independently of the README language.
+English is the main language of the repository and current runbook. Spanish documentation is also available; the presentation is in Spanish. Request the desired language for generated names and notes explicitly when needed.
 
 ## Why this project?
 
@@ -29,45 +29,41 @@ This context turns that maintenance work into a reusable request. It has evolved
 | Flow display name | Follows the chosen convention while preserving the flow's identity. |
 | Trigger and actions | Descriptive names and updated references, including expressions and dependencies. |
 | Notes | Explanations of 1–2 lines per action, where the tools support saving them. |
-| Flow description | If empty, explains the flow's purpose without describing the refactoring. |
-| Error handling | Adds or completes compatible Try/Catch handling without duplicating equivalent handlers. |
+| Flow description | Describes purpose, trigger, business context and dependencies. |
+| Error handling | Adds or completes compatible Try/Catch/Finally handling without duplicating equivalent handlers. |
 | Verification | Reads back saved content and checks changes; a preview does not count as a write. |
 | Potential improvements | Suggests functional changes, such as filtering records or selecting fewer columns, without applying them. |
 
 The context instructs the agent to preserve identifiers, connections, activation state, and useful human-written content. Adding error handling is a behavior change authorized by this task and must be validated accordingly.
 
-## Three naming sources
-
-1. **Another flow:** infer the style of a reference without copying its logic.
-2. **Best practices:** consult [creativityspark/bestpractices at a pinned revision](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md).
-3. **Your own convention:** provide a language, format, prefixes, and examples.
-
-You can also configure an automatic priority order. Selecting option 2 does not require the information needed for options 1 or 3.
-
 ## Quick start
 
-You need Microsoft's plugin installed in a compatible client, access to the environment, and permission to edit the flow. The Markdown file supplies instructions; it does not install tools or grant permissions.
+The context is a complete English runbook. No separate `/power-automate:build-flow` invocation is required.
 
-1. Download [power-automate-contexto.md · Spanish](power-automate-contexto.md) and save it locally.
-2. Copy the URL of the flow you want to edit.
-3. Run this prompt, replacing the URL and file path:
+1. Download [contexto-refactorizar-powerautomate.md](contexto-refactorizar-powerautomate.md).
+2. Open Copilot CLI with the `flowagent` and GitHub MCP servers available; check `/mcp` if needed.
+3. Run `az login` if Azure CLI authentication is required. Your account needs editing permissions in the target environment.
+4. Attach the context using your client's attachment mechanism (for example `@`) and send:
 
 ```text
-/power-automate:build-flow
-Edit this existing flow: <FLOW_URL>
-Context file: "C:\path\power-automate-contexto.md"
-Option 2.
+Follow the attached contexto-refactorizar-powerautomate.md to refactor this flow:
+<FLOW_URL>
+At the end, list the remaining recommendations.
 ```
 
-The command is the one used during this project's development. Check the command and capabilities of your installed plugin version.
+Expected URL format:
 
-The context displays a plan and requests applying, saving, and publishing changes as needed **without additional confirmation**, while preserving the activation state and not running the flow. Start with a test flow and review that scope before using it in your environment.
+```text
+https://make.powerapps.com/environments/<envId>/solutions/<solutionId>/objects/cloudflows/<flowId>/view
+```
 
-For names and generated text in English, set `idioma: en` in your local context file, or explicitly request English in the prompt. Writing the prompt in English alone does not override `idioma: es`.
+The runbook reads the community standards each run. It renames the flow, trigger, actions and variables; adds notes and a flow description; and builds Try/Catch/Finally handling. Variable initializations stay at the root. Flow name and description are saved separately through Dataverse PATCH and read back for verification. A managed solution requires stopping and asking the user.
+
+Use a test flow first. The context requests edits directly in the environment. Functional improvements such as filters, row limits and environment variables remain recommendations unless requested. The context does not install tools, grant permissions or run the flow.
 
 ## Naming example
 
-These examples use Spanish output (`idioma: es`), matching the project's current context.
+These examples illustrate Spanish names. The current runbook uses English examples; explicitly request Spanish output if preferred.
 
 | Before | After, depending on the convention |
 | --- | --- |
@@ -100,14 +96,14 @@ The [presentation](https://fabiansanchezlp.github.io/power-automate-refactor-con
 | Path | Contents |
 | --- | --- |
 | `README.md` / `README.es.md` | English / Spanish documentation. |
-| `power-automate-contexto.md` | Agent instructions, currently in Spanish. |
+| `contexto-refactorizar-powerautomate.md` | Complete agent runbook in English. |
 | `docs/index.html` | Self-contained Spanish presentation and GitHub Pages entry point. |
-| `assets/portada.png` | Spanish talk cover. |
+| `assets/portada.png` | Repository cover artwork. |
 
 ## Credits
 
 - [Microsoft Power Platform Skills](https://github.com/microsoft/power-platform-skills): Power Automate plugin.
-- [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/a4814949c2d4d21f5b1ca593d040175ba587fe93/Power%20Automate/Cloud-Flows.md): naming guidance used as a reference.
+- [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/main/Power%20Automate/Cloud-Flows.md): naming guidance used as a reference.
 - [Microsoft Learn: work with cloud flows using code](https://learn.microsoft.com/en-us/power-automate/manage-flows-with-code).
 - [Microsoft Learn: expression functions reference](https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference).
 
