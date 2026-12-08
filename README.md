@@ -1,7 +1,7 @@
 [**English**](README.md) · [Español](README.es.md)
 
 <p align="center">
-  <img src="assets/portada.png" alt="Baroque painting of a failed automation flow at 3 a.m." width="720">
+  <img src="assets/cover.png" alt="Talk cover in Spanish: If it breaks at 3 a.m., at least make it understandable." width="720">
 </p>
 
 # Power Automate Refactor Context
