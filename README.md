@@ -10,7 +10,7 @@
 
 Refactor your **Power Automate flows with AI**: names that explain intent, descriptive notes, and errors with context.
 
-A Markdown file you attach when working with [Microsoft's Power Automate plugin](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). It defines what the agent should change, what it should preserve, and how to verify that changes were saved.
+A Markdown context file you provide directly to GitHub Copilot CLI, with the `flowagent` and GitHub MCP servers available. It defines what the agent should change, what it should preserve, and how to verify that changes were saved.
 
 **[Download the presentation · Spanish](https://github.com/fabiansanchezlp/power-automate-refactor-context/raw/refs/heads/main/docs/index.html)** · **[Open the context](refactor-powerautomate.en.md)** · **[Quick start](#quick-start)**
 
@@ -38,7 +38,7 @@ The context instructs the agent to preserve identifiers, connections, activation
 
 ## Quick start
 
-The context is a complete English runbook. No separate `/power-automate:build-flow` invocation is required.
+The context is a complete English runbook that Copilot CLI follows using the available MCP tools.
 
 1. Download the [English context](refactor-powerautomate.en.md) or the [Spanish context](contexto-refactorizar-powerautomate.md).
 2. Open Copilot CLI with the `flowagent` and GitHub MCP servers available; check `/mcp` if needed.
@@ -63,16 +63,16 @@ Use a test flow first. The context requests edits directly in the environment. F
 
 ## Naming example
 
-These examples illustrate Spanish names. The current runbook uses English examples; explicitly request Spanish output if preferred.
+These examples use descriptive English action names.
 
 | Before | After, depending on the convention |
 | --- | --- |
-| `Condition` | `Comprobar_envio_de_correo` |
-| `List_rows` | `Listar_cuentas_para_correo` |
-| `Apply_to_each` | `Para_cada_cuenta` |
-| `Send_an_email_(V2)` | `Enviar_correo_a_cuenta` |
+| `Condition` | `Check_if_Sending_Emails_Is_Enabled` |
+| `List_rows` | `List_Account_Rows` |
+| `Apply_to_each` | `Apply_to_Each_Account` |
+| `Send_an_email_(V2)` | `Send_Email_to_Account` |
 
-An expression such as `outputs('List_rows')` must become `outputs('Listar_cuentas_para_correo')`. Renaming only the action is not enough.
+An expression such as `outputs('List_rows')` must become `outputs('List_Account_Rows')`. Renaming only the action is not enough.
 
 ## What to keep in mind
 
@@ -103,7 +103,6 @@ The presentation is a self-contained HTML file with animations, an index, keyboa
 
 ## Credits
 
-- [Microsoft Power Platform Skills](https://github.com/microsoft/power-platform-skills): Power Automate plugin.
 - [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/main/Power%20Automate/Cloud-Flows.md): naming guidance used as a reference.
 - [Microsoft Learn: work with cloud flows using code](https://learn.microsoft.com/en-us/power-automate/manage-flows-with-code).
 - [Microsoft Learn: expression functions reference](https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference).
@@ -112,4 +111,4 @@ A project by **[Fabian Sánchez](https://github.com/fabiansanchezlp)**. This ind
 
 ## Ideas and contributions
 
-Found an execution that does not follow the context? Open an issue with the plugin version, model used, expected result, and an anonymized trace. Omit tokens, email addresses, payloads, and private environment data.
+Found an execution that does not follow the context? Open an issue with the Copilot CLI version, MCP server versions, model used, expected result, and an anonymized trace. Omit tokens, email addresses, payloads, and private environment data.

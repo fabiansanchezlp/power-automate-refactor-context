@@ -10,7 +10,7 @@
 
 Refactoriza tus flujos de **Power Automate con IA**: nombres que explican su intención, notas descriptivas y errores con contexto.
 
-Un archivo Markdown que adjuntas al trabajar con el [plugin de Power Automate de Microsoft](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). Define qué debe cambiar el agente, qué debe conservar y cómo comprobar que los cambios se guardaron.
+Un archivo de contexto Markdown que proporcionas directamente a GitHub Copilot CLI, con los servidores MCP `flowagent` y GitHub disponibles. Define qué debe cambiar el agente, qué debe conservar y cómo comprobar que los cambios se guardaron.
 
 **[Descargar la presentación](https://github.com/fabiansanchezlp/power-automate-refactor-context/raw/refs/heads/main/docs/index.html)** · **[Abrir el contexto](contexto-refactorizar-powerautomate.md)** · **[Uso rápido](#uso-rápido)**
 
@@ -38,7 +38,7 @@ El contexto pide conservar identificadores, conexiones, estado de activación y 
 
 ## Uso rápido
 
-El contexto es un procedimiento completo disponible en español e inglés. No necesitas invocar `/power-automate:build-flow` por separado.
+El contexto es un procedimiento completo disponible en español e inglés que Copilot CLI sigue mediante las herramientas MCP disponibles.
 
 1. Descarga el [contexto en español](contexto-refactorizar-powerautomate.md) o el [contexto en inglés](refactor-powerautomate.en.md).
 2. Abre Copilot CLI con los servidores MCP `flowagent` y GitHub disponibles; compruébalo con `/mcp` si hace falta.
@@ -101,7 +101,6 @@ La presentación es un HTML autónomo con animaciones, índice, navegación por 
 
 ## Créditos
 
-- [Microsoft Power Platform Skills](https://github.com/microsoft/power-platform-skills): plugin de Power Automate.
 - [creativityspark/bestpractices](https://github.com/creativityspark/bestpractices/blob/main/Power%20Automate/Cloud-Flows.md): guía de convenciones utilizada como referencia.
 - [Microsoft Learn: administrar flujos con código](https://learn.microsoft.com/en-us/power-automate/manage-flows-with-code).
 - [Microsoft Learn: referencia de funciones de expresiones](https://learn.microsoft.com/en-us/azure/logic-apps/expression-functions-reference).
@@ -110,4 +109,4 @@ Proyecto de **[Fabian Sánchez](https://github.com/fabiansanchezlp)**. Contexto 
 
 ## Ideas y aportaciones
 
-¿Has encontrado una ejecución que no cumple el contexto? Abre una issue con la versión del plugin, el modelo utilizado, el resultado esperado y una traza anonimizada. Omite tokens, correos, payloads y datos privados del entorno.
+¿Has encontrado una ejecución que no cumple el contexto? Abre una issue con la versión de Copilot CLI, las versiones de los servidores MCP, el modelo utilizado, el resultado esperado y una traza anonimizada. Omite tokens, correos, payloads y datos privados del entorno.
