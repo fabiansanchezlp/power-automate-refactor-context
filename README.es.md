@@ -38,18 +38,38 @@ El contexto pide conservar identificadores, conexiones, estado de activación y 
 
 ## Uso rápido
 
-El contexto es un procedimiento completo disponible en español e inglés que Copilot CLI sigue mediante las herramientas MCP disponibles.
+### Instalar las herramientas de Power Automate
 
-1. Descarga el [contexto en español](contexto-refactorizar-powerautomate.md) o el [contexto en inglés](refactor-powerautomate.en.md).
-2. Abre Copilot CLI con los servidores MCP `flowagent` y GitHub disponibles; compruébalo con `/mcp` si hace falta.
-3. Ejecuta `az login` si necesitas autenticar Azure CLI. Tu cuenta debe tener permisos de edición en el entorno.
-4. Adjunta el contexto con el mecanismo de tu cliente (por ejemplo `@`) y escribe:
+Instala GitHub Copilot CLI, Node.js 18 o superior y Azure CLI. Tu cuenta de Azure debe tener permisos de edición en el entorno de Power Platform de destino.
+
+Dentro de una sesión de Copilot CLI, instala el plugin de Power Automate de Microsoft:
+
+```text
+/plugin marketplace add microsoft/power-platform-skills
+/plugin install power-automate@power-platform-skills
+```
+
+El plugin incluye las skills de Power Automate y registra el servidor MCP `flowagent`. Abre `/mcp` y comprueba que `flowagent` esté disponible y conectado. Copilot CLI incluye el servidor MCP de GitHub, que se utiliza para consultar las buenas prácticas comunitarias.
+
+Inicia sesión en Azure desde PowerShell o tu terminal:
+
+```powershell
+az login
+```
+
+Consulta las [instrucciones de instalación del plugin de Microsoft](https://github.com/microsoft/power-platform-skills/blob/main/plugins/power-automate/README.md) y la [configuración MCP de Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers).
+
+### Usar el contexto directamente en Copilot CLI
+
+Descarga el [contexto en español](contexto-refactorizar-powerautomate.md) o el [contexto en inglés](refactor-powerautomate.en.md). Adjunta el archivo en Copilot CLI, por ejemplo mediante `@`, y escribe:
 
 ```text
 Sigue el archivo adjunto contexto-refactorizar-powerautomate.md para refactorizar este flujo:
 <URL_DEL_FLUJO>
 Al final dame las recomendaciones pendientes.
 ```
+
+Copilot sigue el contexto mediante las herramientas MCP disponibles. La instalación del plugin proporciona esas herramientas; no necesitas invocar por separado una skill como `/power-automate:build-flow`.
 
 Formato esperado de URL:
 

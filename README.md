@@ -38,18 +38,38 @@ The context instructs the agent to preserve identifiers, connections, activation
 
 ## Quick start
 
-The context is a complete English runbook that Copilot CLI follows using the available MCP tools.
+### Install the Power Automate tools
 
-1. Download the [English context](refactor-powerautomate.en.md) or the [Spanish context](contexto-refactorizar-powerautomate.md).
-2. Open Copilot CLI with the `flowagent` and GitHub MCP servers available; check `/mcp` if needed.
-3. Run `az login` if Azure CLI authentication is required. Your account needs editing permissions in the target environment.
-4. Attach the context using your client's attachment mechanism (for example `@`) and send:
+Install GitHub Copilot CLI, Node.js 18 or later, and Azure CLI. Your Azure account needs editing permissions in the target Power Platform environment.
+
+Inside a Copilot CLI session, install Microsoft's Power Automate plugin:
+
+```text
+/plugin marketplace add microsoft/power-platform-skills
+/plugin install power-automate@power-platform-skills
+```
+
+The plugin bundles the Power Automate skills and registers the `flowagent` MCP server. Open `/mcp` to check that `flowagent` is available and connected. Copilot CLI includes the GitHub MCP server, which is used to read the community standards.
+
+Sign in to Azure from PowerShell or your terminal:
+
+```powershell
+az login
+```
+
+See the [Microsoft plugin installation instructions](https://github.com/microsoft/power-platform-skills/blob/main/plugins/power-automate/README.md) and [Copilot CLI MCP configuration](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers).
+
+### Use the context directly in Copilot CLI
+
+Download the [English context](refactor-powerautomate.en.md) or the [Spanish context](contexto-refactorizar-powerautomate.md). Attach the file in Copilot CLI, for example using `@`, and send:
 
 ```text
 Follow the attached refactor-powerautomate.en.md to refactor this flow:
 <FLOW_URL>
 At the end, list the remaining recommendations.
 ```
+
+Copilot follows the context using the available MCP tools. Installing the plugin makes those tools available; you do not need to invoke a skill such as `/power-automate:build-flow` separately.
 
 Expected URL format:
 
