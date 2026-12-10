@@ -12,9 +12,9 @@ Refactor your **Power Automate flows with AI**: names that explain intent, descr
 
 A Markdown file you attach when working with [Microsoft's Power Automate plugin](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). It defines what the agent should change, what it should preserve, and how to verify that changes were saved.
 
-**[View the presentation · Spanish](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Open the context](contexto-refactorizar-powerautomate.md)** · **[Quick start](#quick-start)**
+**[Download the presentation · Spanish](https://github.com/fabiansanchezlp/power-automate-refactor-context/raw/refs/heads/main/docs/index.html)** · **[Open the context](refactor-powerautomate.en.md)** · **[Quick start](#quick-start)**
 
-English is the main language of the repository and current runbook. Spanish documentation is also available; the presentation is in Spanish. Request the desired language for generated names and notes explicitly when needed.
+The context is available in [English](refactor-powerautomate.en.md) and [Spanish](contexto-refactorizar-powerautomate.md). Both versions describe the same procedure. The presentation is in Spanish. Request the desired language for generated names and notes explicitly when needed.
 
 ## Why this project?
 
@@ -40,13 +40,13 @@ The context instructs the agent to preserve identifiers, connections, activation
 
 The context is a complete English runbook. No separate `/power-automate:build-flow` invocation is required.
 
-1. Download [contexto-refactorizar-powerautomate.md](contexto-refactorizar-powerautomate.md).
+1. Download the [English context](refactor-powerautomate.en.md) or the [Spanish context](contexto-refactorizar-powerautomate.md).
 2. Open Copilot CLI with the `flowagent` and GitHub MCP servers available; check `/mcp` if needed.
 3. Run `az login` if Azure CLI authentication is required. Your account needs editing permissions in the target environment.
 4. Attach the context using your client's attachment mechanism (for example `@`) and send:
 
 ```text
-Follow the attached contexto-refactorizar-powerautomate.md to refactor this flow:
+Follow the attached refactor-powerautomate.en.md to refactor this flow:
 <FLOW_URL>
 At the end, list the remaining recommendations.
 ```
@@ -89,16 +89,17 @@ An expression such as `outputs('List_rows')` must become `outputs('Listar_cuenta
 
 Material prepared for **Christmas Power Data Platform**, designed for a talk of approximately 20 minutes. The presentation itself is in Spanish.
 
-The [presentation](https://fabiansanchezlp.github.io/power-automate-refactor-context/) is a self-contained HTML file with animations, an index, keyboard navigation, and interactive examples. You can also download [the HTML](docs/index.html) and open it locally. Its examples are illustrative and do not connect to Power Automate.
+The presentation is a self-contained HTML file with animations, an index, keyboard navigation, and interactive examples. [Download the HTML](https://github.com/fabiansanchezlp/power-automate-refactor-context/raw/refs/heads/main/docs/index.html), save it and open it in your browser. You can also [view its source](docs/index.html). Its examples are illustrative and do not connect to Power Automate.
 
 ## Files
 
 | Path | Contents |
 | --- | --- |
 | `README.md` / `README.es.md` | English / Spanish documentation. |
-| `contexto-refactorizar-powerautomate.md` | Complete agent runbook in English. |
+| `refactor-powerautomate.en.md` | Complete agent runbook in English. |
+| `contexto-refactorizar-powerautomate.md` | Equivalent agent runbook in Spanish. |
 | `docs/index.html` | Self-contained Spanish presentation and GitHub Pages entry point. |
-| `assets/portada.png` | Repository cover artwork. |
+| `assets/cover.png` | Repository cover artwork. |
 
 ## Credits
 
