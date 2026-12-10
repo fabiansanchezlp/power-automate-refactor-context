@@ -12,9 +12,9 @@ Refactoriza tus flujos de **Power Automate con IA**: nombres que explican su int
 
 Un archivo Markdown que adjuntas al trabajar con el [plugin de Power Automate de Microsoft](https://github.com/microsoft/power-platform-skills/tree/main/plugins/power-automate). Define qué debe cambiar el agente, qué debe conservar y cómo comprobar que los cambios se guardaron.
 
-**[Ver la presentación](https://fabiansanchezlp.github.io/power-automate-refactor-context/)** · **[Abrir el contexto](contexto-refactorizar-powerautomate.md)** · **[Uso rápido](#uso-rápido)**
+**[Descargar la presentación](https://github.com/fabiansanchezlp/power-automate-refactor-context/raw/refs/heads/main/docs/index.html)** · **[Abrir el contexto](contexto-refactorizar-powerautomate.md)** · **[Uso rápido](#uso-rápido)**
 
-El inglés es el idioma principal del repositorio y del procedimiento actual. La documentación también está disponible en español; la presentación está en español. Indica expresamente el idioma deseado para los nombres y notas si lo necesitas.
+El contexto está disponible en [español](contexto-refactorizar-powerautomate.md) y en [inglés](refactor-powerautomate.en.md). Ambas versiones describen el mismo procedimiento. La presentación está en español. Indica expresamente el idioma deseado para los nombres y notas si lo necesitas.
 
 ## ¿Por qué este proyecto?
 
@@ -38,9 +38,9 @@ El contexto pide conservar identificadores, conexiones, estado de activación y 
 
 ## Uso rápido
 
-El contexto es un procedimiento completo escrito en inglés. No necesitas invocar `/power-automate:build-flow` por separado.
+El contexto es un procedimiento completo disponible en español e inglés. No necesitas invocar `/power-automate:build-flow` por separado.
 
-1. Descarga [contexto-refactorizar-powerautomate.md](contexto-refactorizar-powerautomate.md).
+1. Descarga el [contexto en español](contexto-refactorizar-powerautomate.md) o el [contexto en inglés](refactor-powerautomate.en.md).
 2. Abre Copilot CLI con los servidores MCP `flowagent` y GitHub disponibles; compruébalo con `/mcp` si hace falta.
 3. Ejecuta `az login` si necesitas autenticar Azure CLI. Tu cuenta debe tener permisos de edición en el entorno.
 4. Adjunta el contexto con el mecanismo de tu cliente (por ejemplo `@`) y escribe:
@@ -87,16 +87,17 @@ Una expresión como `outputs('List_rows')` debe actualizarse a `outputs('Listar_
 
 Material preparado para **Christmas Power Data Platform**, con un recorrido de unos 20 minutos.
 
-La [presentación](https://fabiansanchezlp.github.io/power-automate-refactor-context/) es un HTML autónomo con animaciones, índice, navegación por teclado y ejemplos interactivos. También puedes descargar [el HTML](docs/index.html) y abrirlo en local. Los ejemplos incluidos son ilustrativos y no conectan con Power Automate.
+La presentación es un HTML autónomo con animaciones, índice, navegación por teclado y ejemplos interactivos. [Descarga el HTML](https://github.com/fabiansanchezlp/power-automate-refactor-context/raw/refs/heads/main/docs/index.html), guárdalo y ábrelo en tu navegador. También puedes [ver su código](docs/index.html). Los ejemplos incluidos son ilustrativos y no conectan con Power Automate.
 
 ## Archivos
 
 | Ruta | Contenido |
 | --- | --- |
 | `README.md` / `README.es.md` | Documentación en inglés / español. |
-| `contexto-refactorizar-powerautomate.md` | Procedimiento completo del agente, en inglés. |
+| `contexto-refactorizar-powerautomate.md` | Procedimiento completo del agente, en español. |
+| `refactor-powerautomate.en.md` | Procedimiento equivalente en inglés. |
 | `docs/index.html` | Presentación autónoma y entrada de GitHub Pages. |
-| `assets/portada.png` | Portada de la charla. |
+| `assets/cover.png` | Portada de la charla. |
 
 ## Créditos
 

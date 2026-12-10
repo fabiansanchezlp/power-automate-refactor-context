@@ -1,82 +1,87 @@
-# Refactor a Power Automate cloud flow to best practices
+# Refactorizar un flujo de nube de Power Automate según las buenas prácticas
 
-Runbook for any AI agent. **Input:** this file + a flow URL. **Output:** the flow refactored, renamed, described, annotated and wrapped in Try/Catch/Finally.
+[English](refactor-powerautomate.en.md) · **Español**
 
-Flow URL format:
+Procedimiento para un agente de IA. **Entrada:** este archivo y la URL de un flujo. **Salida:** el flujo refactorizado, renombrado, descrito, anotado y con Try/Catch/Finally.
+
+Formato de la URL del flujo:
 `https://make.powerapps.com/environments/<envId>/solutions/<solutionId>/objects/cloudflows/<flowId>/view`
-→ `envId` = GUID after `/environments/`, `flowId` = GUID after `/cloudflows/`.
 
-## 1. Standards source
+`envId` es el GUID después de `/environments/`; `flowId`, el GUID después de `/cloudflows/`.
 
-Repo: <https://github.com/creativityspark/bestpractices> → `Power Automate/Cloud-Flows.md` (raw file is >20 KB; fetch it in pages, e.g. `start_index: 20000`). Re-read it each run; rules may change. Rules used:
+## 1. Fuente de las buenas prácticas
 
-| Rule | Summary |
-|------|---------|
-| PA-001 | Flow name: `[App Prefix] - [Connector] - [Data Store] - [Event Code(s)] - [Purpose]`. Connector: `DV` Dataverse, `SP` SharePoint, `CF` instant/child, `SCH` scheduled, `PA` Power Apps, `OUT` Outlook, `TEA` Teams. Events: `NEW`, `MOD`, `DEL` (combine, e.g. `NEWMOD`). Omit app prefix if shared across apps; skip data store if none. |
-| PA-002 | Flow description: purpose, trigger, business context, dependencies (child flows, APIs). |
-| PA-003 | Trigger name: verb-noun, descriptive, no abbreviations (e.g. `When an Account Row Is Created`). |
-| PA-004 | Rename every action: verb-noun, Title Case, include data source/entity; never leave `Condition`, `Apply_to_each`, `Compose`, etc. |
-| PA-005 | Variables: camelCase + type prefix (`str`, `int`, `bool`, `arr`, `obj`, `flt`). |
-| PA-007 | Scope-based Try / Catch / Finally. Catch runs after Try `Failed`, `TimedOut`, `Skipped`; logs error, notifies, terminates as Failed. Finally runs after Catch in any state. |
-| PA-008 | Initialize all variables at the very top (see the technical exception below). |
-| PA-009 | No hardcoded URLs, emails, IDs → use Environment Variables. |
-| PA-011 | Notes on complex expressions / business rules (not obvious ones). |
-| PA-012 | Flows must live in a solution. |
-| PA-013 | Dataverse triggers: set column filter and row filter. |
-| PA-014 | Dataverse queries: select columns, filter rows, limit count. |
+Repositorio: <https://github.com/creativityspark/bestpractices>. Archivo: `Power Automate/Cloud-Flows.md`. El archivo raw supera los 20 KB; recupéralo por páginas, por ejemplo con `start_index: 20000`. Léelo de nuevo en cada ejecución, porque las reglas pueden cambiar.
 
-## 2. Tools
+| Regla | Resumen |
+| --- | --- |
+| PA-001 | Nombre del flujo: `[App Prefix] - [Connector] - [Data Store] - [Event Code(s)] - [Purpose]`. Conectores: `DV` Dataverse, `SP` SharePoint, `CF` instantáneo/hijo, `SCH` programado, `PA` Power Apps, `OUT` Outlook, `TEA` Teams. Eventos: `NEW`, `MOD`, `DEL`, combinables como `NEWMOD`. Omite el prefijo de aplicación si se comparte entre aplicaciones y el almacén de datos si no existe. |
+| PA-002 | Descripción del flujo: finalidad, disparador, contexto de negocio y dependencias, incluidos flujos secundarios y API. |
+| PA-003 | Nombre del disparador descriptivo, con verbo y sustantivo, sin abreviaturas, por ejemplo `When an Account Row Is Created`. |
+| PA-004 | Renombra todas las acciones con verbo y sustantivo, en Title Case, incluyendo origen de datos o entidad. No dejes nombres como `Condition`, `Apply_to_each` o `Compose`. |
+| PA-005 | Variables en camelCase con prefijo de tipo: `str`, `int`, `bool`, `arr`, `obj`, `flt`. |
+| PA-007 | Try / Catch / Finally mediante scopes. Catch se ejecuta tras Try en estado `Failed`, `TimedOut` o `Skipped`; registra el error, notifica y termina como Failed. Finally se ejecuta después de Catch en cualquier estado. |
+| PA-008 | Inicializa todas las variables al principio, con la excepción técnica indicada abajo. |
+| PA-009 | Sustituye URL, correos e ID fijos por variables de entorno. |
+| PA-011 | Añade notas para expresiones complejas y reglas de negocio, evitando notas obvias. |
+| PA-012 | Los flujos deben pertenecer a una solución. |
+| PA-013 | En disparadores de Dataverse, configura filtros de columnas y filas. |
+| PA-014 | En consultas de Dataverse, selecciona columnas, filtra filas y limita el número de registros. |
 
-MCP server `flowagent` (Copilot CLI prefix `flowagent-`), GitHub MCP/`web_fetch`, and Azure CLI + PowerShell.
+## 2. Herramientas
 
-| Step | Tool |
-|------|------|
-| Read flow | `get_flow(env, flow)` (use `path` for sub-sections, e.g. `properties.definition.actions`) |
-| Read standards | `github-mcp-server-get_file_contents` for paths, `web_fetch` on the raw URL for content |
-| Replace definition | `update_flow(env, flow, definition)` (auto-backup; whole definition must be sent) |
-| Small edits | `edit_flow` (set/add/remove/merge by path) |
-| Verify | `get_flow` with `path` |
-| Rename / flow description | **Dataverse Web API `PATCH /api/data/v9.2/workflows(<flowId>)`** with `{name, description}` via PowerShell `Invoke-RestMethod` (full script in section 4) |
-| Get org URL | BAP API `GET .../scopes/admin/environments/<envId>?$expand=properties.linkedEnvironmentMetadata` → `instanceApiUrl` (PowerShell + `az` token) |
-| Auth tokens | `az account get-access-token --resource <api-or-org-url>` (needs prior `az login`) |
-| Verify rename | Dataverse `GET workflows(<flowId>)?$select=name,description` |
+Servidor MCP `flowagent`, con prefijo `flowagent-` en Copilot CLI, MCP de GitHub / `web_fetch`, Azure CLI y PowerShell.
 
-## 3. Procedure
+| Paso | Herramienta |
+| --- | --- |
+| Leer el flujo | `get_flow(env, flow)`; utiliza `path` para subsecciones como `properties.definition.actions`. |
+| Leer las reglas | `github-mcp-server-get_file_contents` para las rutas y `web_fetch` sobre la URL raw para el contenido. |
+| Sustituir la definición | `update_flow(env, flow, definition)`, con copia automática; envía la definición completa. |
+| Cambios pequeños | `edit_flow`: set/add/remove/merge por ruta. |
+| Verificar | `get_flow` con `path`. |
+| Renombrar y describir | Dataverse Web API, `PATCH /api/data/v9.2/workflows(<flowId>)`, con `{name, description}` mediante `Invoke-RestMethod`; consulta el script de la sección 4. |
+| Obtener la URL de la organización | API BAP, `GET .../scopes/admin/environments/<envId>?$expand=properties.linkedEnvironmentMetadata`; lee `instanceApiUrl` usando PowerShell y un token obtenido con `az`. |
+| Obtener tokens | `az account get-access-token --resource <api-or-org-url>`; requiere `az login` previo. |
+| Verificar el nombre | Dataverse, `GET workflows(<flowId>)?$select=name,description`. |
 
-1. Parse `envId` and `flowId` from the URL.
-2. `get_flow` → capture the definition, `connectionReferences`, solution/managed status. If `isManaged: true`, stop and ask the user.
-3. Fetch and read the standards file completely.
-4. Build the new definition (rules in section 3.1) and send it with `update_flow` (do **not** send `name` here; it is ignored/fails for solution flows).
-5. Rename the flow and set its description via Dataverse PATCH (section 4).
-6. Verify with `get_flow` (`properties.definition.actions...description`) and a Dataverse GET on name/description.
-7. Report to the user: new name, action rename map, deviations from the standards, open recommendations.
+## 3. Procedimiento
 
-### 3.1 Building the definition
+1. Extrae `envId` y `flowId` de la URL.
+2. Lee el flujo con `get_flow` y conserva la definición, `connectionReferences` y la información de solución y estado gestionado. Si `isManaged: true`, detente y pregunta al usuario.
+3. Descarga y lee completamente el archivo de buenas prácticas.
+4. Construye la definición nueva según la sección 3.1 y envíala con `update_flow`. No envíes `name` aquí: se ignora o falla en flujos de solución.
+5. Renombra el flujo y establece su descripción mediante PATCH de Dataverse, según la sección 4.
+6. Verifica con `get_flow`, por ejemplo `properties.definition.actions...description`, y con GET de Dataverse para nombre y descripción.
+7. Informa del nombre nuevo, el mapa de acciones renombradas, las desviaciones de las reglas y las recomendaciones pendientes.
 
-- Keep unchanged: `$schema`, `contentVersion`, the `$connections` and `$authentication` parameters, `metadata.operationMetadataId`, `inputs.host`, `inputs.parameters`, `authentication: "@parameters('$authentication')"`. Do not touch `connectionReferences`.
-- **Renaming** = change the JSON key **and** update every reference: `runAfter`, `outputs('X')`, `body('X')`, `items('X')`, `result('X')`, `actions('X')`. Action keys use underscores (`Get_Customer_Details`); the display name is derived from them. Use ` - ` in scope keys as needed (`Try_-_Process_Orders`).
-- **Notes** = the `description` property on each action and on the trigger (shown as a note in the designer). Explain *why* / the business rule; skip obvious notes.
-- **Flow description** = top-level `definition.description` as well (internal only), plus the Dataverse `description` column (section 4), which is what Make displays.
-- **Structure:**
-  ```
-  Trigger (renamed)
-  Initialize <varName>…            ← root level, one per variable (see below)
-  Scope "Try - <purpose>"          ← all business logic; runAfter: Initialize (Succeeded)
-  Scope "Catch - Handle Errors"    ← runAfter Try: ["Failed","TimedOut","Skipped"]
-      Compose "Compose Error Details"      = @result('Try_-_<purpose>')
-      (log error + notify – see below)
-      Terminate "Terminate with Failed Status" (runStatus: Failed, runError with message)
-  Scope "Finally - Cleanup"        ← runAfter Catch: ["Succeeded","Failed","TimedOut","Skipped"]
-  ```
-- **Technical exception to PA-008:** `InitializeVariable` cannot be nested inside any Scope (save error `InvalidVariableInitialization`). Keep initializations at the root, before Try, and rename variables per PA-005 (update all `variables('…')` / `Set`/`Increment` references).
-- **Catch minimum (PA-007):** log + notify + terminate. If no logging table / support mailbox is known, do **not** invent one: implement the Compose + Terminate, document the gap in the notes and in the report, and ask the user for the destination.
-- `result()` only works inside Scope/ForEach/Until/Switch, so it must be called from Catch/Finally referencing the Try scope.
-- Never use deprecated operations (e.g. Outlook `SendEmail` → `SendEmailV2`).
-- Do not change business behavior. Flag PA-009/013/014 deviations as recommendations rather than altering logic silently (unless the user asks).
+### 3.1 Construcción de la definición
 
-## 4. Rename and describe via Dataverse Web API
+- Conserva `$schema`, `contentVersion`, los parámetros `$connections` y `$authentication`, `metadata.operationMetadataId`, `inputs.host`, `inputs.parameters` y `authentication: "@parameters('$authentication')"`. No modifiques `connectionReferences`.
+- **Renombrar** implica cambiar la clave JSON y todas sus referencias: `runAfter`, `outputs('X')`, `body('X')`, `items('X')`, `result('X')` y `actions('X')`. Utiliza guiones bajos en las claves, como `Get_Customer_Details`; el nombre visible se deriva de ellas. Usa ` - ` en claves de scopes cuando corresponda, como `Try_-_Process_Orders`.
+- **Notas:** utiliza la propiedad `description` de cada acción y del disparador, que el diseñador muestra como nota. Explica el motivo o la regla de negocio y evita notas obvias.
+- **Descripción del flujo:** establece también `definition.description`, de uso interno, y la columna `description` de Dataverse, que es la que muestra Make.
+- **Estructura:**
 
-`update_flow` with `name` returns HTTP 500 (`ArgumentNullException`) on solution flows, and `edit_flow` only targets the definition. Use a PATCH on the `workflows` table instead.
+```text
+Disparador renombrado
+Initialize <varName>…            # En la raíz, una acción por variable
+Scope "Try - <purpose>"          # Lógica de negocio; runAfter: Initialize (Succeeded)
+Scope "Catch - Handle Errors"    # runAfter Try: ["Failed","TimedOut","Skipped"]
+    Compose "Compose Error Details" = @result('Try_-_<purpose>')
+    Registro y notificación del error, según lo indicado abajo
+    Terminate "Terminate with Failed Status" # runStatus: Failed y runError con mensaje
+Scope "Finally - Cleanup"        # runAfter Catch: ["Succeeded","Failed","TimedOut","Skipped"]
+```
+
+- **Excepción técnica a PA-008:** `InitializeVariable` no puede anidarse en un Scope; provoca `InvalidVariableInitialization` al guardar. Mantén las inicializaciones en la raíz, antes de Try, y renombra las variables según PA-005, actualizando `variables('…')` y las referencias de Set/Increment.
+- **Mínimo de Catch, PA-007:** registrar, notificar y terminar. Si no se conoce una tabla de registro o un buzón de soporte, no inventes uno. Implementa Compose y Terminate, documenta la carencia en las notas y el informe y pregunta al usuario por el destino.
+- `result()` solo funciona dentro de Scope/ForEach/Until/Switch; llámalo desde Catch/Finally haciendo referencia al scope Try.
+- No utilices operaciones obsoletas, por ejemplo Outlook `SendEmail`; utiliza `SendEmailV2`.
+- Conserva el comportamiento de negocio. Informa de desviaciones PA-009/013/014 como recomendaciones, sin alterar silenciosamente la lógica, salvo petición del usuario.
+
+## 4. Renombrar y describir mediante Dataverse Web API
+
+En flujos de solución, `update_flow` con `name` devuelve HTTP 500, `ArgumentNullException`, y `edit_flow` solo modifica la definición. Utiliza PATCH sobre la tabla `workflows`.
 
 ```powershell
 $envId  = "<envId>";  $flowId = "<flowId>"
@@ -93,43 +98,43 @@ Invoke-RestMethod -Method Patch -Headers $h -Uri "$org/api/data/v9.2/workflows($
 Invoke-RestMethod -Headers $h -Uri "$org/api/data/v9.2/workflows($flowId)?`$select=name,description"
 ```
 
-Prerequisite: `az login` with a user that has rights on the environment (check with `whoami` / `az account show`). Send the body as UTF-8 bytes; accented characters can be corrupted otherwise (the example avoided them).
+Requisito: ejecuta `az login` con un usuario con permisos sobre el entorno; compruébalo con `whoami` / `az account show`. Envía el cuerpo como bytes UTF-8 para conservar los caracteres acentuados.
 
-## 5. Naming a trigger-based flow (quick guide)
+## 5. Nombrar un flujo según su disparador
 
-1. Find the trigger connector → prefix; find the data store (Dataverse table = `subscriptionRequest/entityname`); find the event (Dataverse `subscriptionRequest/message`: 1 = Create, 2 = Delete, 3 = Update, 4 = Create or Update, 5 = Create or Delete, 6 = Update or Delete, 7 = Create, Update or Delete → `NEW`/`DEL`/`MOD`/combinations).
-2. Purpose = short summary of what the flow does.
-3. Table in PascalCase singular as in the examples (`Account`, `Contact`).
+1. Identifica el conector y su prefijo, el almacén de datos y el evento. Para Dataverse, la tabla está en `subscriptionRequest/entityname` y el evento en `subscriptionRequest/message`: 1 = Create, 2 = Delete, 3 = Update, 4 = Create or Update, 5 = Create or Delete, 6 = Update or Delete, 7 = Create, Update or Delete. Traduce estos valores a `NEW` / `DEL` / `MOD` o sus combinaciones.
+2. Resume la finalidad del flujo.
+3. Utiliza el nombre singular de la tabla en PascalCase, como `Account` o `Contact`.
 
-## 6. Reference run (worked example)
+## 6. Ejecución de referencia
 
-Flow `885951b1-e6e0-f111-84e9-70a8a5800c50`, env `bea5cbe6-53a2-e249-beae-84f39565c04a` ("FS1").
+Flujo `885951b1-e6e0-f111-84e9-70a8a5800c50`, entorno `bea5cbe6-53a2-e249-beae-84f39565c04a`, "FS1".
 
-- Original name: `Copy of - Copy of - Copy of - Copy of - Copy of When a row is added, modified or deleted`.
-- New name: `DV - Account - NEW - Send Email to All Accounts`.
-- Rename map:
+- Nombre original: `Copy of - Copy of - Copy of - Copy of - Copy of When a row is added, modified or deleted`.
+- Nombre nuevo: `DV - Account - NEW - Send Email to All Accounts`.
+- Mapa de cambios:
 
-| Before | After |
-|--------|-------|
+| Antes | Después |
+| --- | --- |
 | `When_a_row_is_added,_modified_or_deleted` | `When_an_Account_Row_Is_Created` |
-| `Initialize_variable` (var `SendEmail`) | `Initialize_boolSendEmail` (var `boolSendEmail`), root level |
-| *(new)* | `Try_-_Send_Emails_to_Accounts` (Scope) |
+| `Initialize_variable`, variable `SendEmail` | `Initialize_boolSendEmail`, variable `boolSendEmail`, en la raíz |
+| Nuevo | `Try_-_Send_Emails_to_Accounts`, Scope |
 | `Condition` | `Check_if_Sending_Emails_Is_Enabled` |
 | `List_rows` | `List_Account_Rows` |
 | `Apply_to_each` | `Apply_to_Each_Account` |
 | `Send_an_email_(V2)` | `Send_Email_to_Account` |
-| *(new)* | `Catch_-_Handle_Errors` → `Compose_Error_Details`, `Terminate_with_Failed_Status` |
-| *(new)* | `Finally_-_Cleanup` → `Compose_Final_Status` |
+| Nuevo | `Catch_-_Handle_Errors`, con `Compose_Error_Details` y `Terminate_with_Failed_Status` |
+| Nuevo | `Finally_-_Cleanup`, con `Compose_Final_Status` |
 
-- Observations left as recommendations: trigger message is `1` (Create) although the original name said "added, modified or deleted"; trigger has no column/row filter (PA-013); `List Account Rows` has no select/filter/top (PA-014); hardcoded email subject/body (PA-009); Catch has no central log/notification yet (PA-007).
+Quedaron como recomendaciones: el evento del disparador es `1`, Create, aunque el nombre original decía "added, modified or deleted"; faltan filtros de columnas/filas en el disparador, PA-013; la consulta `List Account Rows` no tiene select/filter/top, PA-014; el asunto y cuerpo del correo contienen valores fijos, PA-009; y Catch todavía carece de registro centralizado y notificación, PA-007.
 
-## 7. Final checklist
+## 7. Lista de comprobación final
 
-- [ ] Flow is in a solution and not managed.
-- [ ] Flow name follows PA-001; description set (Dataverse `description`).
-- [ ] Trigger and all actions renamed; no default names left; all references updated.
-- [ ] Variables renamed per PA-005 and initialized at root.
-- [ ] Try / Catch / Finally scopes with correct `runAfter` statuses.
-- [ ] Notes (`description`) on trigger and actions.
-- [ ] `update_flow` succeeded; `get_flow` and Dataverse GET confirm the changes.
-- [ ] Flow state unchanged (do not start/stop it unless asked); deviations reported to the user.
+- [ ] El flujo pertenece a una solución y no está gestionado.
+- [ ] El nombre sigue PA-001 y la columna `description` de Dataverse está establecida.
+- [ ] El disparador y todas las acciones tienen nombres descriptivos y todas las referencias están actualizadas.
+- [ ] Las variables siguen PA-005 y se inicializan en la raíz.
+- [ ] Los scopes Try / Catch / Finally tienen los estados `runAfter` correctos.
+- [ ] Hay notas mediante `description` en disparador y acciones.
+- [ ] `update_flow` se completó y `get_flow` y GET de Dataverse confirman los cambios.
+- [ ] El estado del flujo no ha cambiado; no se inicia ni detiene sin petición. Se informa al usuario de las desviaciones.
